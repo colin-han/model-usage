@@ -6,7 +6,9 @@ interface ZhipuCardProps {
   loading?: boolean;
 }
 
-function formatResetTime(timestamp: number): string {
+// 无法解析重置时间（如 5 小时周期尚未开始）时返回 null，由调用方决定展示文案
+function formatResetTime(timestamp: number | null): string | null {
+  if (timestamp == null || Number.isNaN(timestamp)) return null;
   const diff = timestamp - Date.now();
   const date = new Date(timestamp);
   const timeStr = `${date.getMonth() + 1}/${date.getDate()} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
@@ -60,11 +62,17 @@ function getLimitLabel(item: ZhipuLimitItem): string {
   return WINDOW_TITLES[item.unit] || item.unitLabel;
 }
 
+// 与 Claude 卡片一致：5 小时周期尚未开始时的提示文案
+const NO_RESET_HINTS: Record<number, string> = {
+  3: 'session 还没有开始',
+};
+
 function LimitItem({ item }: { item: ZhipuLimitItem }) {
-  const hasTimeBar = CYCLE_DURATIONS[item.unit] != null;
+  const hasTimeBar = CYCLE_DURATIONS[item.unit] != null && item.nextResetTime != null;
   const timePercentage = hasTimeBar
-    ? getTimePercentage(item.nextResetTime, item.unit)
+    ? getTimePercentage(item.nextResetTime as number, item.unit)
     : undefined;
+  const resetText = formatResetTime(item.nextResetTime) ?? NO_RESET_HINTS[item.unit] ?? null;
 
   return (
     <div className="mb-3 last:mb-0">
@@ -90,16 +98,7 @@ function LimitItem({ item }: { item: ZhipuLimitItem }) {
           />
         </div>
       )}
-      <div className="flex justify-between items-center">
-        <p className="text-xs text-white/50">
-          重置: {formatResetTime(item.nextResetTime)}
-        </p>
-        {item.type === 'TIME_LIMIT' && item.usage != null && (
-          <p className="text-xs text-white/40">
-            {item.remaining}/{item.usage}
-          </p>
-        )}
-      </div>
+      {resetText && <p className="text-xs text-white/50">{resetText}</p>}
     </div>
   );
 }

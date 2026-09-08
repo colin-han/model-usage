@@ -5,7 +5,7 @@ export interface ZhipuLimitItem {
   unitLabel: string;      // 中文标签
   number: number;         // 限制数量
   percentage: number;     // 已使用百分比 (0-100)
-  nextResetTime: number;  // 重置时间戳（毫秒）
+  nextResetTime: number | null;  // 重置时间戳（毫秒），周期未开始时为 null
   usage?: number;         // TIME_LIMIT 时的总量
   currentValue?: number; // TIME_LIMIT 时的当前值
   remaining?: number;     // TIME_LIMIT 时的剩余

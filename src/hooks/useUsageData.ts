@@ -20,7 +20,7 @@ function parseZhipuResponse(json: Record<string, unknown>): ZhipuQuotaData {
       unitLabel: UNIT_LABELS[limit.unit as number] || `未知(${limit.unit})`,
       number: limit.number as number,
       percentage: limit.percentage as number,
-      nextResetTime: limit.nextResetTime as number,
+      nextResetTime: typeof limit.nextResetTime === 'number' ? limit.nextResetTime : null,
       usage: limit.usage as number | undefined,
       currentValue: limit.currentValue as number | undefined,
       remaining: limit.remaining as number | undefined,
