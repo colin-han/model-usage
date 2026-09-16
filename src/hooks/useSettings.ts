@@ -15,6 +15,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   showVolcengine: true,
   showAliyun: true,
   showDiskUsage: true,
+  showMemory: true,
   refreshIntervalSec: 120,
   proxyUrl: 'http://localhost:7890',
   noProxyDns: ['172.20.5.1'],

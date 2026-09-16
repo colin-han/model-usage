@@ -64,6 +64,7 @@ export function SettingsModal({ open, initial, onClose, onSave }: SettingsModalP
   const [showVolcengine, setShowVolcengine] = useState(initial.showVolcengine);
   const [showAliyun, setShowAliyun] = useState(initial.showAliyun);
   const [showDiskUsage, setShowDiskUsage] = useState(initial.showDiskUsage);
+  const [showMemory, setShowMemory] = useState(initial.showMemory);
   const [interval, setIntervalSec] = useState(initial.refreshIntervalSec);
   const [proxyUrl, setProxyUrl] = useState(initial.proxyUrl);
   const [noProxyDns, setNoProxyDns] = useState(initial.noProxyDns.join('\n'));
@@ -84,6 +85,7 @@ export function SettingsModal({ open, initial, onClose, onSave }: SettingsModalP
       setShowVolcengine(initial.showVolcengine);
       setShowAliyun(initial.showAliyun);
       setShowDiskUsage(initial.showDiskUsage);
+      setShowMemory(initial.showMemory);
       setIntervalSec(initial.refreshIntervalSec);
       setProxyUrl(initial.proxyUrl);
       setNoProxyDns(initial.noProxyDns.join('\n'));
@@ -118,6 +120,7 @@ export function SettingsModal({ open, initial, onClose, onSave }: SettingsModalP
         showVolcengine,
         showAliyun,
         showDiskUsage,
+        showMemory,
         refreshIntervalSec: interval,
         proxyUrl: proxyUrl.trim(),
         noProxyDns: dnsList,
@@ -242,6 +245,8 @@ export function SettingsModal({ open, initial, onClose, onSave }: SettingsModalP
           </SettingGroup>
 
           <SettingGroup title="💾 磁盘使用量" enabled={showDiskUsage} onToggle={setShowDiskUsage} />
+
+          <SettingGroup title="🧠 内存占用进程树" enabled={showMemory} onToggle={setShowMemory} />
 
           <div>
             <label className="block text-sm text-white/70 mb-1">刷新间隔 (秒)</label>

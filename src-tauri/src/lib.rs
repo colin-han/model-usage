@@ -1,11 +1,22 @@
 mod api;
 mod history;
+mod memory;
+
+use std::sync::Arc;
+
+use crate::memory::bridge::{self, Bridge};
+use crate::memory::commands::MemoryState;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+  let bridge = Arc::new(Bridge::new());
   tauri::Builder::default()
     .plugin(tauri_plugin_store::Builder::new().build())
-    .setup(|app| {
+    .manage(MemoryState::new(bridge.clone()))
+    .setup(move |app| {
+      // 浏览器扩展桥常驻后台，绑定失败只降级（进程树少了 tab 标题）不阻塞启动
+      tauri::async_runtime::spawn(bridge::run_server(bridge.clone()));
+
       // 配置 macOS 毛玻璃效果和原生圆角
       #[cfg(target_os = "macos")]
       {
@@ -42,6 +53,10 @@ pub fn run() {
       api::save_settings,
       history::record_balance,
       history::get_balance_history,
+      memory::commands::get_snapshot,
+      memory::commands::kill_process,
+      memory::commands::discard_tab,
+      memory::commands::discard_all_tabs,
     ])
     .run(tauri::generate_context!())
     .expect("error while running tauri application");

@@ -6,16 +6,20 @@ import { VolcengineCard } from './components/VolcengineCard';
 import { AliyunCard } from './components/AliyunCard';
 import { ClaudeCodeCard } from './components/ClaudeCodeCard';
 import { DiskUsageCard } from './components/DiskUsageCard';
+import { ProcessTreeCard } from './components/memory/ProcessTreeCard';
 import { TitleBar } from './components/TitleBar';
 import { SettingsModal } from './components/SettingsModal';
 import { BalanceHistoryModal } from './components/BalanceHistoryModal';
 import { useUsageData } from './hooks/useUsageData';
 import { useSettings } from './hooks/useSettings';
+import { useSnapshot } from './hooks/useSnapshot';
 import type { BalanceProvider } from './types';
 
 function App() {
   const { settings, loaded, update } = useSettings();
   const { data, loading, refresh } = useUsageData(settings, loaded);
+  // 进程树自成一路数据：5 秒一采，与其它卡片的刷新周期互不相干
+  const memory = useSnapshot(loaded && settings.showMemory);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [openProvider, setOpenProvider] = useState<BalanceProvider | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -138,6 +142,17 @@ function App() {
                 onOpen={setOpenProvider}
               />
             )}
+          </div>
+        )}
+
+        {/* 大卡片区：内存占用进程树，独占一行，放在最下方 */}
+        {settings.showMemory && (
+          <div className={`grid grid-cols-1 gap-4 items-start ${smallCount > 0 ? 'mt-4' : ''}`}>
+            <ProcessTreeCard
+              snapshot={memory.snapshot}
+              error={memory.error}
+              loading={memory.loading}
+            />
           </div>
         )}
         </div>

@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "Memory Watcher Bridge",
+  "version": "1.0.0",
+  "description": "把 renderer 进程与 tab 的映射上报给 memory-watcher，并支持从 memory-watcher 休眠指定 tab",
+  "permissions": ["processes", "tabs", "alarms"],
+  "background": { "service_worker": "background.js" }
+}

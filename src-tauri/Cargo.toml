@@ -33,3 +33,13 @@ hmac = "0.12"
 sha2 = "0.10"
 hex = "0.4"
 rusqlite = { version = "0.40", features = ["bundled"] }
+
+# 内存进程树卡片（移植自 memory-watcher）
+libproc = "0.14"
+libc = "0.2"
+mach2 = "0.6"
+tokio-tungstenite = "0.29.0"
+futures-util = "0.3.34"
+
+[dev-dependencies]
+tempfile = "3"

@@ -98,6 +98,50 @@ export interface DiskUsageData {
   percentage: number;
 }
 
+// ---- 内存占用进程树（移植自 memory-watcher）----
+
+export type MemoryPressure = 'normal' | 'warn' | 'critical';
+
+export interface SystemMemory {
+  totalBytes: number;
+  usedBytes: number;
+  swapUsedBytes: number;
+  pressure: MemoryPressure;
+}
+
+export interface ProcNode {
+  pid: number;
+  ppid: number;
+  /** 进程自身内存 */
+  footprintBytes: number;
+  /** 子树内存总和（含自身，基于全量数据） */
+  subtreeBytes: number;
+  name: string;
+  label: string | null;
+  extraHints: string[];
+  projectName: string | null;
+  cwd: string | null;
+  cmdline: string;
+  ports: number[];
+  /** 启动时刻，unix 毫秒 */
+  startedAt: number;
+  /** true = 内存 top N 本尊；false = 仅作为祖先被拉进树里 */
+  isHot: boolean;
+  /** 浏览器扩展上报的该 renderer 进程所服务的 tab 标题（无映射时为 null） */
+  tabTitle: string | null;
+  /** true = 该进程是某个已连接扩展的浏览器主进程（支持「休眠所有 Tab」） */
+  isConnectedBrowser: boolean;
+  children: ProcNode[];
+}
+
+export interface Snapshot {
+  roots: ProcNode[];
+  memory: SystemMemory;
+  procCount: number;
+  capturedAt: number;
+  elapsedMs: number;
+}
+
 // 应用设置
 export interface AppSettings {
   zhipuApiKey: string;
@@ -112,6 +156,7 @@ export interface AppSettings {
   showVolcengine: boolean;
   showAliyun: boolean;
   showDiskUsage: boolean;
+  showMemory: boolean;
   refreshIntervalSec: number;
   proxyUrl: string;
   noProxyDns: string[];
