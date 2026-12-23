@@ -2,6 +2,9 @@ use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
+use std::sync::Arc;
+
+use crate::memory::test_guard::TestGuard;
 
 // ===== 应用设置（保存到 ~/.config/model-usage/setting.json） =====
 
@@ -31,6 +34,11 @@ pub struct AppSettings {
     pub show_aliyun: bool,
     #[serde(rename = "showDiskUsage", default = "default_true")]
     pub show_disk_usage: bool,
+    #[serde(rename = "showMemory", default = "default_true")]
+    pub show_memory: bool,
+    /// 测试守护：限制 Claude Code 启动的 jest / gradle test 的 worker 数
+    #[serde(rename = "testGuardEnabled", default = "default_true")]
+    pub test_guard_enabled: bool,
     #[serde(rename = "refreshIntervalSec", default = "default_refresh_interval")]
     pub refresh_interval_sec: u64,
     #[serde(rename = "proxyUrl", default = "default_proxy_url")]
@@ -54,6 +62,8 @@ impl Default for AppSettings {
             show_volcengine: true,
             show_aliyun: true,
             show_disk_usage: true,
+            show_memory: true,
+            test_guard_enabled: true,
             refresh_interval_sec: default_refresh_interval(),
             proxy_url: default_proxy_url(),
             no_proxy_dns: default_no_proxy_dns(),
@@ -102,7 +112,11 @@ pub fn load_settings() -> Result<AppSettings, String> {
 }
 
 #[tauri::command]
-pub fn save_settings(settings: AppSettings) -> Result<(), String> {
+pub fn save_settings(
+    settings: AppSettings,
+    guard: tauri::State<'_, Arc<TestGuard>>,
+) -> Result<(), String> {
+    guard.set_enabled(settings.test_guard_enabled);
     let path = settings_path()?;
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)

@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import type { Snapshot } from '../../types';
 import { SystemMemoryBar } from './SystemMemoryBar';
+import { TestGuardBadge } from './TestGuardBadge';
 import { ProcessRow } from './ProcessRow';
 import { filterTree, searchExpandAll } from '../../lib/memory/treeFilter';
 import { collapseChains } from '../../lib/memory/collapseChains';
@@ -52,11 +53,14 @@ export function ProcessTreeCard({ snapshot, error, loading }: ProcessTreeCardPro
     <div className="glass-card max-h-[400px] flex flex-col p-4 min-h-0">
       <div className="flex justify-between items-baseline mb-3 shrink-0">
         <h2 className="text-base font-bold text-white/90">🧠 内存占用进程树</h2>
-        {snapshot && (
-          <span className="text-xs text-white/50 tabular-nums">
-            {snapshot.procCount} 个进程 · 采集 {snapshot.elapsedMs}ms
-          </span>
-        )}
+        <div className="flex items-baseline gap-2">
+          <TestGuardBadge />
+          {snapshot && (
+            <span className="text-xs text-white/50 tabular-nums">
+              {snapshot.procCount} 个进程 · 采集 {snapshot.elapsedMs}ms
+            </span>
+          )}
+        </div>
       </div>
 
       {error && (

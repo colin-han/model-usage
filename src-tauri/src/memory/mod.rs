@@ -8,3 +8,4 @@ pub mod model;
 pub mod proc;
 pub mod snapshot;
 pub mod sysmem;
+pub mod test_guard;

@@ -6,16 +6,23 @@ use std::sync::Arc;
 
 use crate::memory::bridge::{self, Bridge};
 use crate::memory::commands::MemoryState;
+use crate::memory::test_guard::{self, TestGuard};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
   let bridge = Arc::new(Bridge::new());
+  let guard = Arc::new(TestGuard::default());
+  // 读不到设置时按默认开启
+  guard.set_enabled(api::load_settings().map(|s| s.test_guard_enabled).unwrap_or(true));
   tauri::Builder::default()
     .plugin(tauri_plugin_store::Builder::new().build())
-    .manage(MemoryState::new(bridge.clone()))
+    .manage(MemoryState::new(bridge.clone(), guard.clone()))
+    .manage(guard.clone())
     .setup(move |app| {
       // 浏览器扩展桥常驻后台，绑定失败只降级（进程树少了 tab 标题）不阻塞启动
       tauri::async_runtime::spawn(bridge::run_server(bridge.clone()));
+      // 测试守护常驻后台，不随内存卡片的显隐启停
+      test_guard::spawn(guard.clone());
 
       // 配置 macOS 毛玻璃效果和原生圆角
       #[cfg(target_os = "macos")]
@@ -54,6 +61,7 @@ pub fn run() {
       history::record_balance,
       history::get_balance_history,
       memory::commands::get_snapshot,
+      memory::commands::get_test_guard_status,
       memory::commands::kill_process,
       memory::commands::discard_tab,
       memory::commands::discard_all_tabs,

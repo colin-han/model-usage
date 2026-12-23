@@ -16,6 +16,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   showAliyun: true,
   showDiskUsage: true,
   showMemory: true,
+  testGuardEnabled: true,
   refreshIntervalSec: 120,
   proxyUrl: 'http://localhost:7890',
   noProxyDns: ['172.20.5.1'],

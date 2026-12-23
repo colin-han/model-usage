@@ -8,18 +8,21 @@ use crate::memory::bridge::{self, Bridge};
 use crate::memory::model::Snapshot;
 use crate::memory::proc::project::ProjectResolver;
 use crate::memory::snapshot;
+use crate::memory::test_guard::{GuardStatus, TestGuard};
 
 /// 跨次调用复用的状态。ProjectResolver 内部有缓存，必须长期持有。
 pub struct MemoryState {
   resolver: Mutex<ProjectResolver>,
   bridge: Arc<Bridge>,
+  guard: Arc<TestGuard>,
 }
 
 impl MemoryState {
-  pub fn new(bridge: Arc<Bridge>) -> Self {
+  pub fn new(bridge: Arc<Bridge>, guard: Arc<TestGuard>) -> Self {
     Self {
       resolver: Mutex::new(ProjectResolver::new()),
       bridge,
+      guard,
     }
   }
 }
@@ -41,6 +44,12 @@ pub fn get_snapshot(state: State<'_, MemoryState>) -> Result<Snapshot, String> {
     bridge::annotate_tree(&mut snapshot.roots, &tabs, &browser_pids);
   }
   Ok(snapshot)
+}
+
+/// 测试守护的干预状态与操作历史
+#[tauri::command]
+pub fn get_test_guard_status(state: State<'_, MemoryState>) -> GuardStatus {
+  state.guard.status()
 }
 
 /// 请求浏览器扩展休眠（discard）pid 对应的 tab。

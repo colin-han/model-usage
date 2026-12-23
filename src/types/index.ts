@@ -157,6 +157,8 @@ export interface AppSettings {
   showAliyun: boolean;
   showDiskUsage: boolean;
   showMemory: boolean;
+  /** 测试守护：限制 Claude Code 启动的 jest / gradle test 的 worker 数 */
+  testGuardEnabled: boolean;
   refreshIntervalSec: number;
   proxyUrl: string;
   noProxyDns: string[];
@@ -193,4 +195,36 @@ export interface UsageData {
   aliyunError: string | null;
   claudeCodeError: string | null;
   diskUsageError: string | null;
+}
+
+// 测试守护（来自 Rust get_test_guard_status）
+export type TestTool = 'jest' | 'gradle';
+export type GuardAction = 'notified' | 'stopped' | 'killed';
+
+export interface GuardEvent {
+  /** 同一次干预的多条事件共享 id */
+  incidentId: number;
+  /** unix 毫秒 */
+  at: number;
+  action: GuardAction;
+  tool: TestTool;
+  /** Claude Code 会话的工作目录 */
+  sessionCwd: string | null;
+  sessionPid: number;
+  testPid: number;
+  workers: number;
+  /** 干预时其它测试正在用的 worker 总数 */
+  otherWorkers: number;
+  /** 是否要求推迟 5 分钟启动 */
+  postponed: boolean;
+  /** 消息送达的渠道，如「flagship 项目/成员」「cmux term_xxx」；送达失败时为 null */
+  deliveredVia: string | null;
+  detail: string | null;
+}
+
+export interface GuardStatus {
+  /** 已通知、尚未结束的干预数 */
+  active: number;
+  /** 新的在前 */
+  history: GuardEvent[];
 }

@@ -65,6 +65,7 @@ export function SettingsModal({ open, initial, onClose, onSave }: SettingsModalP
   const [showAliyun, setShowAliyun] = useState(initial.showAliyun);
   const [showDiskUsage, setShowDiskUsage] = useState(initial.showDiskUsage);
   const [showMemory, setShowMemory] = useState(initial.showMemory);
+  const [testGuardEnabled, setTestGuardEnabled] = useState(initial.testGuardEnabled);
   const [interval, setIntervalSec] = useState(initial.refreshIntervalSec);
   const [proxyUrl, setProxyUrl] = useState(initial.proxyUrl);
   const [noProxyDns, setNoProxyDns] = useState(initial.noProxyDns.join('\n'));
@@ -86,6 +87,7 @@ export function SettingsModal({ open, initial, onClose, onSave }: SettingsModalP
       setShowAliyun(initial.showAliyun);
       setShowDiskUsage(initial.showDiskUsage);
       setShowMemory(initial.showMemory);
+      setTestGuardEnabled(initial.testGuardEnabled);
       setIntervalSec(initial.refreshIntervalSec);
       setProxyUrl(initial.proxyUrl);
       setNoProxyDns(initial.noProxyDns.join('\n'));
@@ -121,6 +123,7 @@ export function SettingsModal({ open, initial, onClose, onSave }: SettingsModalP
         showAliyun,
         showDiskUsage,
         showMemory,
+        testGuardEnabled,
         refreshIntervalSec: interval,
         proxyUrl: proxyUrl.trim(),
         noProxyDns: dnsList,
@@ -247,6 +250,14 @@ export function SettingsModal({ open, initial, onClose, onSave }: SettingsModalP
           <SettingGroup title="💾 磁盘使用量" enabled={showDiskUsage} onToggle={setShowDiskUsage} />
 
           <SettingGroup title="🧠 内存占用进程树" enabled={showMemory} onToggle={setShowMemory} />
+
+          <SettingGroup title="🛡 测试守护" enabled={testGuardEnabled} onToggle={setTestGuardEnabled}>
+            <p className="text-[11px] text-white/50">
+              Claude Code 启动的 jest / gradle test 超过 3 个 worker 时，通知它用 maxWorkers=2
+              重启，30 秒未停止则强制终止；其它测试已占用超过 8 个 worker 时要求推迟 5
+              分钟。独立于进程树卡片的显示开关。
+            </p>
+          </SettingGroup>
 
           <div>
             <label className="block text-sm text-white/70 mb-1">刷新间隔 (秒)</label>
