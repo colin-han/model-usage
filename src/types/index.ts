@@ -106,6 +106,8 @@ export interface SystemMemory {
   totalBytes: number;
   usedBytes: number;
   swapUsedBytes: number;
+  /** 当前交换文件总量（macOS 按需增减，会动态变化） */
+  swapTotalBytes: number;
   pressure: MemoryPressure;
 }
 

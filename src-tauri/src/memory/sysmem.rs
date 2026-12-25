@@ -43,6 +43,8 @@ pub struct SystemMemory {
     pub total_bytes: u64,
     pub used_bytes: u64,
     pub swap_used_bytes: u64,
+    /// 当前交换文件总量。macOS 按需增减交换文件，总量会随占用动态变化
+    pub swap_total_bytes: u64,
     pub pressure: MemoryPressure,
 }
 
@@ -130,6 +132,7 @@ pub fn read_system_memory() -> SystemMemory {
         total_bytes,
         used_bytes: read_used_bytes(),
         swap_used_bytes: swap.xsu_used,
+        swap_total_bytes: swap.xsu_total,
         pressure: match level {
             2 => MemoryPressure::Warn,
             4 => MemoryPressure::Critical,
@@ -149,12 +152,14 @@ mod tests {
         assert!(m.total_bytes > 1024 * 1024 * 1024, "总内存应大于 1GB");
         assert!(m.used_bytes > 0);
         assert!(m.used_bytes < m.total_bytes, "已用不应超过总量");
+        assert!(m.swap_used_bytes <= m.swap_total_bytes, "swap 已用不应超过总量");
 
         println!(
-            "总 {:.1} GB / 已用 {:.1} GB / swap {:.1} GB / 压力 {:?}",
+            "总 {:.1} GB / 已用 {:.1} GB / swap {:.1} / {:.1} GB / 压力 {:?}",
             m.total_bytes as f64 / 1024.0_f64.powi(3),
             m.used_bytes as f64 / 1024.0_f64.powi(3),
             m.swap_used_bytes as f64 / 1024.0_f64.powi(3),
+            m.swap_total_bytes as f64 / 1024.0_f64.powi(3),
             m.pressure
         );
     }
